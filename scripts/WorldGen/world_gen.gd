@@ -43,7 +43,8 @@ func _ready() -> void:
 	init_seed()
 	generate_world()
 	
-	# Four players, one per corner. Each gets 3 Triremes and 1 Quadrireme in a V formation.
+	# Four players, one per corner. Each gets 3 Triremes and 1 Quadrireme.
+	# A clear corner gets the V. Rocks and islands keep the fleet on the nearest open water.
 	var map_middle := _map_middle()
 	var team_tiles: Array = []
 	var tri_count := 0
@@ -56,17 +57,13 @@ func _ready() -> void:
 			isCPU = true
 			
 		var player = _inst_player(info["name"], i + 1, isCPU)
-		var tiles: Array[Tile] = []
+		var source: Array = []
 		if info.has("opposite_of"):
-			tiles = _opposite_tiles(team_tiles[info["opposite_of"]], map_middle)
-		else:
-			var target := _map_corner(info["corner"])
-			if spawn_close_for_testing:
-				target = _close_spot(map_middle, target)
-			tiles = _team_tiles(target, info["facing"])
+			source = team_tiles[info["opposite_of"]]
+		var tiles := _spawn_tiles(info, source, map_middle)
 		team_tiles.append(tiles)
 		if tiles.is_empty():
-			push_error("No room to spawn %s's ships." % info["name"])
+			push_error("No open water left to spawn %s's ships." % info["name"])
 			continue
 		var quad_slot := randi_range(0, tiles.size() - 1)
 		for slot in tiles.size():
@@ -180,34 +177,156 @@ func _close_spot(map_middle: Vector2, corner: Vector2) -> Vector2:
 	return map_middle + (corner - map_middle) * Vector2(across, down)
 
 
-## Picks the free ocean tile closest to target that has room for the whole V, and returns the 4 ship tiles.
-## Returns an empty list when nothing fits.
+const SHIPS_PER_TEAM := 4
+
+
+## Corner fleets mirror across the map. A rock on a mirrored tile does not drop that player:
+## the blocked ship is placed on the nearest open water, and a missing fleet falls back to its own corner.
+func _spawn_tiles(info: Dictionary, source: Array, map_middle: Vector2) -> Array[Tile]:
+	if info.has("opposite_of") and not source.is_empty():
+		var mirrored := _opposite_tiles(source, map_middle)
+		if mirrored.size() >= SHIPS_PER_TEAM:
+			return mirrored
+		var fill := _nearest_ocean(_spawn_target(info, map_middle), SHIPS_PER_TEAM - mirrored.size(), mirrored)
+		mirrored.append_array(fill)
+		return mirrored
+	return _team_tiles(_spawn_target(info, map_middle), int(info["facing"]))
+
+
+## World position this fleet belongs to. Opposite teams use the corner across from their source.
+func _spawn_target(info: Dictionary, map_middle: Vector2) -> Vector2:
+	var corner := Vector2.ZERO
+	if info.has("corner"):
+		corner = info["corner"]
+	elif info.has("opposite_of"):
+		var source_info: Dictionary = SPAWN_PLAYERS[int(info["opposite_of"])]
+		if source_info.has("corner"):
+			corner = -source_info["corner"]
+	if corner == Vector2.ZERO:
+		return map_middle
+	var target := _map_corner(corner)
+	if spawn_close_for_testing:
+		target = _close_spot(map_middle, target)
+	return target
+
+
+## Puts the V around the free ocean tile closest to target whose arms stay on the map, and returns the 4 ship tiles.
+## Rocks do not move the V. A ship whose tile is a rock or other land moves to the nearest open water beside its spot.
 func _team_tiles(target: Vector2, facing: int) -> Array[Tile]:
-	var best: Array[Tile] = []
+	var slots: Array[Tile] = []
 	var best_distance := INF
 	for middle: Tile in WorldMap.map:
-		var distance := Vector2(middle.position.x, middle.position.z).distance_to(target)
+		if not _is_free_ocean(middle):
+			continue
+		var distance := Vector2(middle.position.x, middle.position.z).distance_squared_to(target)
 		if distance >= best_distance:
 			continue
-		var ships := _v_formation(middle, facing)
-		if ships.is_empty():
+		var candidate := _v_slots(middle, facing)
+		if candidate.is_empty():
 			continue
 		best_distance = distance
-		best = ships
-	return best
+		slots = candidate
+	return _shift_blocked_slots(slots)
+
+
+## The 4 V tiles around middle, even when some are land. Empty when an arm runs off the map.
+func _v_slots(middle: Tile, facing: int) -> Array[Tile]:
+	var ships: Array[Tile] = []
+	for arm_direction in [facing + 2, facing - 2]:
+		var tile := middle
+		for steps in [1, 2]:
+			for _step in steps:
+				tile = PhaseMovement._neighbor_tile(tile, posmod(arm_direction, Ship.HEX_DIR.size()))
+				if tile == null:
+					return []
+			ships.append(tile)
+	return ships
+
+
+## Keeps every open V tile and moves each blocked ship to the nearest open water beside its own spot.
+func _shift_blocked_slots(slots: Array[Tile]) -> Array[Tile]:
+	var taken: Array[Tile] = []
+	for slot in slots:
+		if _is_free_ocean(slot):
+			taken.append(slot)
+	var placed: Array[Tile] = []
+	for slot in slots:
+		if _is_free_ocean(slot):
+			placed.append(slot)
+			continue
+		var stand_in := _nearest_ocean(Vector2(slot.position.x, slot.position.z), 1, taken)
+		if stand_in.is_empty():
+			continue
+		taken.append(stand_in[0])
+		placed.append(stand_in[0])
+		print("A V spawn tile was %s. That ship was placed on open water beside it." % slot.biome)
+	return placed
 
 
 ## Each tile's twin on the other side of the map's middle, as if the board were spun half a turn.
-## Returns an empty list when a twin is missing, land, or taken.
+## A twin that is missing, land, or taken is replaced by the nearest open water so that ship still spawns.
 func _opposite_tiles(tiles: Array[Tile], map_middle: Vector2) -> Array[Tile]:
-	var opposites: Array[Tile] = []
+	var twins: Array = []
+	var taken: Array[Tile] = []
 	for tile in tiles:
 		var spot := map_middle * 2.0 - Vector2(tile.position.x, tile.position.z)
 		var opposite := _tile_at(spot)
-		if not _is_free_ocean(opposite):
-			return []
-		opposites.append(opposite)
+		twins.append([spot, opposite])
+		if _is_free_ocean(opposite) and not taken.has(opposite):
+			taken.append(opposite)
+	var opposites: Array[Tile] = []
+	for twin in twins:
+		var spot: Vector2 = twin[0]
+		var opposite: Tile = twin[1]
+		if _is_free_ocean(opposite) and not opposites.has(opposite):
+			opposites.append(opposite)
+			continue
+		var stand_in := _nearest_ocean(spot, 1, taken)
+		if stand_in.is_empty():
+			continue
+		taken.append(stand_in[0])
+		opposites.append(stand_in[0])
+		print("A mirrored spawn tile was blocked. That ship was placed on open water beside it.")
 	return opposites
+
+
+## Open water nearest to target, walking through rocks so a fleet can sit on either side of one.
+## reserved tiles are already taken by this fleet and are left empty.
+func _nearest_ocean(target: Vector2, count: int, reserved: Array[Tile]) -> Array[Tile]:
+	var anchor := _closest_ocean(target, reserved)
+	if anchor == null or count < 1:
+		return []
+	var picked: Array[Tile] = [anchor]
+	if picked.size() == count:
+		return picked
+	var visited := {}
+	visited[anchor] = true
+	var queue: Array[Tile] = [anchor]
+	while not queue.is_empty() and picked.size() < count:
+		var current: Tile = queue.pop_front()
+		for neighbor in WorldMap.get_tile_neighbors(current):
+			if visited.has(neighbor):
+				continue
+			visited[neighbor] = true
+			queue.append(neighbor)
+			if _is_free_ocean(neighbor) and not reserved.has(neighbor) and not picked.has(neighbor):
+				picked.append(neighbor)
+				if picked.size() == count:
+					break
+	return picked
+
+
+func _closest_ocean(target: Vector2, reserved: Array[Tile]) -> Tile:
+	var best: Tile = null
+	var best_distance := INF
+	for tile: Tile in WorldMap.map:
+		if not _is_free_ocean(tile) or reserved.has(tile):
+			continue
+		var distance := Vector2(tile.position.x, tile.position.z).distance_squared_to(target)
+		if distance < best_distance:
+			best_distance = distance
+			best = tile
+	return best
 
 
 ## The tile sitting on spot, or null when no tile is there.
