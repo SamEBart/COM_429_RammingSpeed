@@ -1,8 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://bqmhxkq8e7651"]
 
-[ext_resource type="Shader" uid="uid://b7y5u3yicdic4" path="res://RS_Water/WaterShader.tres" id="1_6qg13"]
-[ext_resource type="Texture2D" uid="uid://desxjq4t0h1yl" path="res://RS_Water/WaterTexture.png" id="2_vbyy1"]
-[ext_resource type="Texture2D" uid="uid://cxwmcg3lq1n58" path="res://RS_Water/WaterNoise.png" id="3_dpqod"]
+[ext_resource type="Shader" uid="uid://b7y5u3yicdic4" path="res://assets/Meshes/RS_Water/WaterShader.tres" id="1_6qg13"]
+[ext_resource type="Texture2D" uid="uid://desxjq4t0h1yl" path="res://assets/Meshes/RS_Water/WaterTexture.png" id="2_vbyy1"]
+[ext_resource type="Texture2D" uid="uid://cxwmcg3lq1n58" path="res://assets/Meshes/RS_Water/WaterNoise.png" id="3_dpqod"]
 
 [resource]
 render_priority = 0
