@@ -137,7 +137,7 @@ func _input(event: InputEvent) -> void:
 func _pointer_is_over_menu() -> bool:
 	var mouse := get_viewport().get_mouse_position()
 	for node in get_tree().get_nodes_in_group("screen_menu"):
-		if node is Control and _scaled_rect_has_point(node, mouse):
+		if node is Control and node.is_visible_in_tree() and _scaled_rect_has_point(node, mouse):
 			return true
 	return false
 

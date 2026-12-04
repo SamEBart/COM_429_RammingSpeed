@@ -1,8 +1,22 @@
 extends CanvasLayer
 ## Ship card. Move controls in scenes/ui/ship_card.tscn. This file only fills text and wires clicks.
-## EmptyHint is the small dark "Click a ship" box. Card is the parchment. Details under the card is leftover Command/test UI.
+## EmptyHint is the small dark "Click a ship" box, pinned to the bottom-left of the screen on its own.
+## Card is the parchment. DragHandle is the area that moves the card; resize it in the scene.
+## Details under the card is leftover Command/test UI.
 
 const _SHORT_FACING := ["SE", "NE", "N", "NW", "SW", "S"]
+## GDD 3.4 speed grades by overall speed (-1 to 6). The GDD names the grades but gives no numbers.
+## Ramming Speed is the oars at full (4). Sailing Speed is only reachable with the mast bonus.
+const _SPEED_GRADES := {
+	-1: "Backing",
+	0: "Drifting",
+	1: "Slow",
+	2: "Normal",
+	3: "Fast",
+	4: "Ramming Speed",
+	5: "Sailing Speed",
+	6: "Sailing Speed",
+}
 const _TRIREME_CAPACITY := 250
 const _QUADRIREME_CAPACITY := 650
 const _TRIREME_ENGINEERS := 8
@@ -24,18 +38,18 @@ var _cheat_pairs: Array[HBoxContainer] = []
 @onready var _host: Control = %Host
 @onready var _panel: PanelContainer = %Panel
 @onready var _empty_hint: Control = %EmptyHint
-@onready var _card: Control = %Card
 @onready var _card_base: TextureRect = %CardBase
 @onready var _play: Control = %Play
 @onready var _owner_label: Label = %OwnerLabel
 @onready var _next_button: Button = %NextButton
 @onready var _type_label: Label = %TypeLabel
-@onready var _facing_label: Label = %FacingLabel
+@onready var _facing_label: Label = %Direction
 @onready var _hp_slot: Control = %HpSlot
 @onready var _hp_fill: ColorRect = %HpFill
 @onready var _hp_minus: Button = %HpMinus
 @onready var _hp_plus: Button = %HpPlus
 @onready var _speed_label: Label = %SpeedLabel
+@onready var _speed_name: Label = %SpeedLabelName
 @onready var _slower: BaseButton = %Slower
 @onready var _faster: BaseButton = %Faster
 @onready var _mast_up: TextureButton = %MastUp
@@ -131,8 +145,8 @@ func _ready() -> void:
 	%JavPlus.pressed.connect(_change_javelineers.bind(1))
 	%ArchMinus.pressed.connect(_change_archers.bind(-1))
 	%ArchPlus.pressed.connect(_change_archers.bind(1))
-	## Start in the bottom-left. Drag empty parchment to move, corners to scale.
-	_MenuFrame.new().setup(_host, _panel, Vector2(0, 1), 16.0)
+	## Start in the bottom-left. Drag DragHandle to move, corners to scale.
+	_MenuFrame.new().setup(_host, _panel, Vector2(0, 1), 16.0, %DragHandle)
 	TurnController.phase_changed.connect(func(_p, _s, _t):
 		_show_current()
 		if _ship != null:
@@ -418,12 +432,14 @@ func _show_current() -> void:
 	for pair in _cheat_pairs:
 		pair.visible = cheats
 	_owner_label.remove_theme_color_override("font_color")
-	## No selection: tiny black box. A ship: full parchment. Enemy: parchment without order buttons.
+	## No selection: the whole card hides and keeps its spot, and the bottom-left hint shows.
+	## A ship: full parchment. Enemy: parchment without order buttons.
 	_empty_hint.visible = not has_ship
-	_card.visible = has_ship
+	_host.visible = has_ship
 	_facing_label.visible = has_ship
 	_play.visible = mine
-	_details.visible = mine
+	## Only the test-mode cheat rows are left in Details. Hiding it otherwise keeps the card flush with the bottom edge.
+	_details.visible = mine and cheats
 	_next_button.visible = mine
 	if not has_ship:
 		_owner_label.text = ""
@@ -445,7 +461,9 @@ func _show_current() -> void:
 		return
 	_owner_label.text = _owner_name()
 	_owner_label.tooltip_text = "The player who owns this ship. You can give it orders during Command."
-	_speed_label.text = str(_ship.get_overall_speed())
+	var speed := _ship.get_overall_speed()
+	_speed_label.text = str(speed)
+	_speed_name.text = str(_SPEED_GRADES.get(speed, ""))
 	_mast_up.visible = _ship._isMastUp
 	_mast_down.visible = not _ship._isMastUp
 	if _ship.has_commander():

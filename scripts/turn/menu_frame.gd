@@ -1,15 +1,21 @@
 extends Node
 ## Lets the player move and scale a screen menu.
-## Drag any empty part of the menu to move it. Drag any corner to scale it, and the opposite corner stays put.
+## Drag any empty part of the menu (or only the drag_area control, when one is given) to move it.
+## Drag any corner to scale it, and the opposite corner stays put.
 ## The corner handles are invisible. The resize cursor shows when the mouse is over one.
 
 const _HANDLE_SIZE := 14.0
+## Smallest and largest size a corner drag can scale a menu to. 1.0 is the size in the scene.
 const _MIN_SCALE := 0.7
-const _MAX_SCALE := 1.8
-const _SCREEN_MARGIN := 8.0
+const _MAX_SCALE := 1.25
+## Pixels the mouse must move outward from a corner to grow the menu by 1.0 (double size). Higher is slower.
+const _SCALE_DRAG_PIXELS := 500.0
+const _SCREEN_MARGIN := 0.0
 
 var _host: Control
 var _panel: Control
+## The control that starts a move when pressed. The panel itself unless a drag_area was given.
+var _drag_area: Control
 ## The corner (0 or 1 on each axis) that stays in place when the menu's content grows or shrinks.
 var _home_corner := Vector2.ZERO
 ## The corner held still right now. Scaling holds the corner across from the dragged one.
@@ -24,9 +30,11 @@ var _start_scale := 1.0
 
 ## host is the menu root and panel is the visible box the host follows in size.
 ## start_corner picks the screen corner the menu starts in, margin is its gap from the screen edges.
-func setup(host: Control, panel: Control, start_corner: Vector2, margin: float) -> void:
+## drag_area is optional. When set, only that control moves the menu, so it can be sized in the scene.
+func setup(host: Control, panel: Control, start_corner: Vector2, margin: float, drag_area: Control = null) -> void:
 	_host = host
 	_panel = panel
+	_drag_area = drag_area if drag_area else panel
 	_home_corner = start_corner
 	_fixed_corner = start_corner
 	_screen_size = host.get_viewport_rect().size
@@ -34,7 +42,8 @@ func setup(host: Control, panel: Control, start_corner: Vector2, margin: float) 
 	host.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	host.add_child(self)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.gui_input.connect(_on_panel_input)
+	_drag_area.mouse_filter = Control.MOUSE_FILTER_STOP
+	_drag_area.gui_input.connect(_on_panel_input)
 	panel.resized.connect(_place)
 	host.get_viewport().size_changed.connect(_on_screen_resized)
 	for corner in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
@@ -107,12 +116,12 @@ func _on_panel_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_moving = event.pressed
 		_start_mouse = event.global_position
-		_panel.accept_event()
+		_drag_area.accept_event()
 	elif event is InputEventMouseMotion and _moving:
 		_corner_pos += event.global_position - _start_mouse
 		_start_mouse = event.global_position
 		_keep_on_screen()
-		_panel.accept_event()
+		_drag_area.accept_event()
 
 
 func _on_handle_input(event: InputEvent, handle: Control, corner: Vector2) -> void:
@@ -127,7 +136,7 @@ func _on_handle_input(event: InputEvent, handle: Control, corner: Vector2) -> vo
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		var outward := corner * 2.0 - Vector2.ONE
 		var pulled: float = (event.global_position - _start_mouse).dot(outward)
-		var next := clampf(_start_scale + pulled / 200.0, _MIN_SCALE, _MAX_SCALE)
+		var next := clampf(_start_scale + pulled / _SCALE_DRAG_PIXELS, _MIN_SCALE, _MAX_SCALE)
 		_host.scale = Vector2(next, next)
 		_keep_on_screen()
 		handle.accept_event()

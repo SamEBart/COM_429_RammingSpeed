@@ -47,19 +47,10 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="EmptyHint" type="PanelContainer" parent="Host/Panel/Stack" unique_id=1253463410]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_empty")
-
-[node name="EmptyLabel" type="Label" parent="Host/Panel/Stack/EmptyHint" unique_id=231554983]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "Click a ship"
-
 [node name="Card" type="Control" parent="Host/Panel/Stack" unique_id=1550802794]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(340, 460)
+custom_minimum_size = Vector2(419, 501.585)
+propagate_maximum_size = true
 layout_mode = 2
 mouse_filter = 2
 
@@ -76,11 +67,23 @@ texture = ExtResource("2_base")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="DragHandle" type="Control" parent="Host/Panel/Stack/Card" unique_id=905512347]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 13
+
 [node name="Overlay" type="Control" parent="Host/Panel/Stack/Card" unique_id=1729920819]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 6.0
+offset_right = -28.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -93,6 +96,10 @@ anchor_left = 0.12
 anchor_top = 0.035
 anchor_right = 0.88
 anchor_bottom = 0.105
+offset_left = 78.08
+offset_top = -12.360001
+offset_right = -64.754974
+offset_bottom = -12.359997
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
@@ -110,6 +117,10 @@ anchor_left = 0.18
 anchor_top = 0.1
 anchor_right = 0.82
 anchor_bottom = 0.15
+offset_left = 88.619995
+offset_top = -18.600002
+offset_right = -70.264984
+offset_bottom = -18.600002
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
@@ -141,6 +152,7 @@ mouse_filter = 1
 
 [node name="HpFill" type="ColorRect" parent="Host/Panel/Stack/Card/Overlay/HpSlot" unique_id=64369020]
 unique_name_in_owner = true
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.2
@@ -161,7 +173,7 @@ texture = ExtResource("3_hp")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FacingLabel" type="Label" parent="Host/Panel/Stack/Card/Overlay" unique_id=114924065]
+[node name="Direction" type="Label" parent="Host/Panel/Stack/Card/Overlay" unique_id=114924065]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -169,6 +181,10 @@ anchor_left = 0.72
 anchor_top = 0.26
 anchor_right = 0.94
 anchor_bottom = 0.34
+offset_left = 52.47998
+offset_top = -1.9599915
+offset_right = 11.134979
+offset_bottom = -1.9600067
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
@@ -183,6 +199,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -7.0
+offset_right = 24.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -193,6 +213,8 @@ anchor_left = 0.04
 anchor_top = 0.26
 anchor_right = 0.3
 anchor_bottom = 0.56
+offset_top = 6.375
+offset_bottom = 6.3755493
 mouse_filter = 2
 
 [node name="Wheel" type="TextureRect" parent="Host/Panel/Stack/Card/Overlay/Play/Helm" unique_id=354166475]
@@ -250,10 +272,10 @@ anchor_left = 0.43
 anchor_top = 0.775
 anchor_right = 0.57
 anchor_bottom = 0.855
-offset_left = -125.2
-offset_top = -158.5
-offset_right = -125.2
-offset_bottom = -158.5
+offset_left = -149.98502
+offset_top = -165.54
+offset_right = -147.24527
+offset_bottom = -165.13998
 scale = Vector2(1.1999996, 1.2400006)
 texture_normal = ExtResource("8_sail_down")
 ignore_texture_size = true
@@ -267,10 +289,10 @@ anchor_left = 0.43
 anchor_top = 0.775
 anchor_right = 0.57
 anchor_bottom = 0.855
-offset_left = -125.2
-offset_top = -158.5
-offset_right = -125.2
-offset_bottom = -158.5
+offset_left = -149.98502
+offset_top = -165.54
+offset_right = -147.24527
+offset_bottom = -165.13998
 scale = Vector2(1.1999996, 1.2400006)
 texture_normal = ExtResource("7_sail_up")
 ignore_texture_size = true
@@ -284,12 +306,16 @@ anchor_left = 0.1
 anchor_top = 0.655
 anchor_right = 0.42
 anchor_bottom = 0.71
+offset_left = 0.099998474
+offset_top = -0.22497559
+offset_right = -0.6799927
+offset_bottom = 7.5500183
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("14_bell")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 20
 text = "Crew:"
 
 [node name="CrewLabel" type="Label" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=1187740394]
@@ -321,7 +347,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("14_bell")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 20
 text = "Engineers:"
 
 [node name="EngineerLabel" type="Label" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=1740022008]
@@ -332,6 +358,9 @@ anchor_left = 0.48
 anchor_top = 0.705
 anchor_right = 0.9
 anchor_bottom = 0.76
+offset_right = -0.77996826
+offset_bottom = 3.0517578e-05
+scale = Vector2(1.0133672, 1)
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
@@ -348,13 +377,19 @@ anchor_left = 0.1
 anchor_top = 0.76
 anchor_right = 0.46
 anchor_bottom = 0.815
+offset_left = 1.0999985
+offset_top = -4.1999817
+offset_right = 8.860001
+offset_bottom = -0.4249878
+scale = Vector2(0.89867854, 1.0705013)
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("14_bell")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 20
 text = "Marines:"
+metadata/_edit_group_ = true
 
 [node name="MarineLabel" type="Label" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=1642467386]
 unique_name_in_owner = true
@@ -364,6 +399,10 @@ anchor_left = 0.46
 anchor_top = 0.76
 anchor_right = 0.9
 anchor_bottom = 0.815
+offset_left = 55.33
+offset_top = -4.200012
+offset_right = 6.005005
+offset_bottom = -17.425018
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
@@ -371,20 +410,23 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("15_candara")
 theme_override_font_sizes/font_size = 13
 horizontal_alignment = 2
+metadata/_edit_group_ = true
 
 [node name="WeaponRow" type="HBoxContainer" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=846186647]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.08
-anchor_top = 0.83
-anchor_right = 0.92
-anchor_bottom = 0.97
+z_as_relative = false
+propagate_maximum_size = false
+layout_mode = 0
+offset_left = 75.0
+offset_top = 409.0
+offset_right = 311.0
+offset_bottom = 493.0
+mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
 [node name="WeaponStack" type="Control" parent="Host/Panel/Stack/Card/Overlay/Play/WeaponRow" unique_id=269404510]
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(44.375, 44)
 layout_mode = 2
 
 [node name="WeaponBtn" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play/WeaponRow/WeaponStack" unique_id=198697861]
@@ -393,6 +435,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -121.0
+offset_top = 5.0
+offset_right = -103.0
+offset_bottom = 5.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_normal = ExtResource("9_ballista")
@@ -405,6 +451,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 0.27999878
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -413,40 +460,74 @@ theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Slower" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play/WeaponRow" unique_id=1376762247]
+[node name="Slower" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=1376762247]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
+layout_mode = 0
+offset_left = 123.0
+offset_top = 443.0
+offset_right = 163.0
+offset_bottom = 483.0
 texture_normal = ExtResource("10_spd_dn")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="SpeedLabel" type="Label" parent="Host/Panel/Stack/Card/Overlay/Play/WeaponRow" unique_id=1421726785]
+[node name="SpeedLabel" type="Label" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=1421726785]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(28, 40)
-layout_mode = 2
+layout_mode = 0
+offset_left = 175.0
+offset_top = 419.0
+offset_right = 214.0
+offset_bottom = 503.0
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("14_bell")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 74
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Faster" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play/WeaponRow" unique_id=743399028]
+[node name="SpeedLabelName" type="Label" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=1537468948]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 40)
+layout_mode = 0
+offset_left = 101.0
+offset_top = 409.0
+offset_right = 661.0
+offset_bottom = 493.0
+scale = Vector2(0.335, 0.335)
+theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("14_bell")
+theme_override_font_sizes/font_size = 74
+text = "Drifting"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Faster" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=743399028]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
+layout_mode = 0
+offset_left = 228.0
+offset_top = 443.0
+offset_right = 268.0
+offset_bottom = 483.0
 texture_normal = ExtResource("11_spd_up")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="ArcherBtn" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play/WeaponRow" unique_id=844236687]
+[node name="ArcherBtn" type="TextureButton" parent="Host/Panel/Stack/Card/Overlay/Play" unique_id=844236687]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
+layout_mode = 0
+offset_left = 285.0
+offset_top = 411.87
+offset_right = 333.29498
+offset_bottom = 512.9502
 texture_normal = ExtResource("12_archer")
 ignore_texture_size = true
 stretch_mode = 5
@@ -457,10 +538,12 @@ layout_mode = 2
 theme_override_constants/separation = 2
 
 [node name="StatusRow" type="HBoxContainer" parent="Host/Panel/Stack/Details" unique_id=416750]
+visible = false
 layout_mode = 2
 
 [node name="CommanderLabel" type="Label" parent="Host/Panel/Stack/Details/StatusRow" unique_id=236615499]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
@@ -477,6 +560,7 @@ theme_override_constants/v_separation = 2
 columns = 2
 
 [node name="SteerRow" type="HBoxContainer" parent="Host/Panel/Stack/Details/Jobs" unique_id=1660132582]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
@@ -500,6 +584,7 @@ theme_override_font_sizes/font_size = 18
 text = "+"
 
 [node name="MastCrewRow" type="HBoxContainer" parent="Host/Panel/Stack/Details/Jobs" unique_id=504977782]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
@@ -523,6 +608,7 @@ theme_override_font_sizes/font_size = 18
 text = "+"
 
 [node name="RowerRow" type="HBoxContainer" parent="Host/Panel/Stack/Details/Jobs" unique_id=929294993]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
@@ -547,6 +633,7 @@ text = "+"
 
 [node name="HpCheatRow" type="HBoxContainer" parent="Host/Panel/Stack/Details" unique_id=1508678135]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="HpName" type="Label" parent="Host/Panel/Stack/Details/HpCheatRow" unique_id=1492455620]
@@ -568,6 +655,7 @@ text = "+"
 
 [node name="EngCheatRow" type="HBoxContainer" parent="Host/Panel/Stack/Details" unique_id=238890200]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="EngName" type="Label" parent="Host/Panel/Stack/Details/EngCheatRow" unique_id=142892723]
@@ -588,6 +676,7 @@ text = "+"
 
 [node name="MarineCheatRow" type="HBoxContainer" parent="Host/Panel/Stack/Details" unique_id=1946493994]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="SName" type="Label" parent="Host/Panel/Stack/Details/MarineCheatRow" unique_id=1715036190]
@@ -637,3 +726,21 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "+"
+
+[node name="EmptyHint" type="PanelContainer" parent="." unique_id=1253463410]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -48.0
+offset_right = 116.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_empty")
+
+[node name="EmptyLabel" type="Label" parent="EmptyHint" unique_id=231554983]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Click a ship"
