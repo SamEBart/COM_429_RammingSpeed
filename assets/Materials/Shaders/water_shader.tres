@@ -1,16 +1,20 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://b6wrdemholab3"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b6wrdemholab3"]
 
-[ext_resource type="Shader" uid="uid://isi45cb10iqh" path="res://assets/Materials/Shaders/water_shader.gdshader" id="1_8lhpi"]
+[ext_resource type="Shader" uid="uid://dfbcu1sdevgm4" path="res://assets/Materials/Shaders/WaterShader.tres" id="1_nurhk"]
+[ext_resource type="Texture2D" uid="uid://yo3hker7vi28" path="res://assets/Materials/WaterTexture.png" id="2_rh5lf"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_8lhpi")
-shader_parameter/mix_factor = 0.75
-shader_parameter/color_deep = Color(0.288086, 0.57096, 0.868661, 1)
-shader_parameter/color_shallow = Color(0.2, 0.5, 0.8, 1)
-shader_parameter/color_3 = Color(0.2, 0.6, 0.8, 1)
-shader_parameter/fresnel_strength = 1.3
-shader_parameter/wave_speed = 0.15
-shader_parameter/wave_height = 0.6
-shader_parameter/noise_scale = 0.5
-shader_parameter/square_size = 36.0
+shader = ExtResource("1_nurhk")
+shader_parameter/Water_VertexDisplacementTiling = 0.5
+shader_parameter/Water_VertexDisplacementSpeed = 0.05
+shader_parameter/Water_VertexDisplacementContrast = 0.1
+shader_parameter/Water_PrimaryScale = 1.0
+shader_parameter/Water_MovementDirection = Vector2(3, 1)
+shader_parameter/Water_MovementSpeed = 0.1
+shader_parameter/Water_RippleSpeed = 0.05
+shader_parameter/Water_RippleScale = 0.5
+shader_parameter/Water_DisplacementValueRange = 1.0
+shader_parameter/Water_BaseColor = ExtResource("2_rh5lf")
+shader_parameter/Water_SecondaryScale2 = 0.5
+shader_parameter/Water_LayerBalance = 0.35

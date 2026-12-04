@@ -1,4 +1,4 @@
-[gd_resource type="VisualShader" format=3 uid="uid://b7y5u3yicdic4"]
+[gd_resource type="VisualShader" format=3 uid="uid://dfbcu1sdevgm4"]
 
 [sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_yf7s2"]
 operator = 8
