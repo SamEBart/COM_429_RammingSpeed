@@ -120,6 +120,8 @@ func press_ready() -> bool:
 		return false
 	#local_ready = true
 	_Log.push("Orders locked. Waiting for the other players.")
+	if local_player_id >= Global.humanPlayers:
+		local_ready = true
 	local_player_id += 1
 	if local_player_id > Global.humanPlayers : local_player_id = 1
 	if all_players_ready():

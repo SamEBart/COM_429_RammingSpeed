@@ -31,10 +31,13 @@ var _start_scale := 1.0
 ## host is the menu root and panel is the visible box the host follows in size.
 ## start_corner picks the screen corner the menu starts in, margin is its gap from the screen edges.
 ## drag_area is optional. When set, only that control moves the menu, so it can be sized in the scene.
-func setup(host: Control, panel: Control, start_corner: Vector2, margin: float, drag_area: Control = null) -> void:
+## start_small opens the menu at _MIN_SCALE. The player can scale it up from there with a corner.
+func setup(host: Control, panel: Control, start_corner: Vector2, margin: float, drag_area: Control = null, start_small: bool = false) -> void:
 	_host = host
 	_panel = panel
 	_drag_area = drag_area if drag_area else panel
+	if start_small:
+		host.scale = Vector2(_MIN_SCALE, _MIN_SCALE)
 	_home_corner = start_corner
 	_fixed_corner = start_corner
 	_screen_size = host.get_viewport_rect().size

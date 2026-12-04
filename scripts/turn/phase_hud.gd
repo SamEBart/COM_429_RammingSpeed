@@ -31,7 +31,7 @@ func _ready() -> void:
 	_legacy.toggled.connect(_on_legacy_toggled)
 	_water.toggled.connect(_on_water_toggled)
 	## Bottom-left start corner, 16px from the screen edge. Same helper as the ship card.
-	_MenuFrame.new().setup(_host, _panel, Vector2.ZERO, 16.0)
+	_MenuFrame.new().setup(_host, _panel, Vector2.ZERO, 16.0, null, true)
 	get_tree().root.add_child.call_deferred(_TurnPathPreview.new())
 	TurnController.phase_changed.connect(_refresh)
 	TurnController.mode_changed.connect(_on_mode_changed)

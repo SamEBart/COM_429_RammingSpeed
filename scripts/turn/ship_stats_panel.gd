@@ -146,7 +146,7 @@ func _ready() -> void:
 	%ArchMinus.pressed.connect(_change_archers.bind(-1))
 	%ArchPlus.pressed.connect(_change_archers.bind(1))
 	## Start in the bottom-left. Drag DragHandle to move, corners to scale.
-	_MenuFrame.new().setup(_host, _panel, Vector2(0, 1), 16.0, %DragHandle)
+	_MenuFrame.new().setup(_host, _panel, Vector2(0, 1), 16.0, %DragHandle, true)
 	TurnController.phase_changed.connect(func(_p, _s, _t):
 		_show_current()
 		if _ship != null:
