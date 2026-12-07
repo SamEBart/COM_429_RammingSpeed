@@ -18,23 +18,21 @@
 [ext_resource type="PackedScene" uid="uid://drnml1p5mkewc" path="res://scenes/ui/phase_hud.tscn" id="14_phasehud"]
 [ext_resource type="PackedScene" uid="uid://bobxyec6w7tm7" path="res://scenes/ui/ship_card.tscn" id="15_shipstats"]
 
-[sub_resource type="Environment" id="Environment_f2ci6"]
-background_mode = 3
-background_color = Color(0, 0.214146, 0.346416, 1)
-background_canvas_max_layer = -100
-reflected_light_source = 1
+[sub_resource type="Environment" id="Environment_21xg8"]
+background_mode = 1
+background_color = Color(0.16992453, 0.22305617, 0.31517375, 1)
+background_energy_multiplier = 1.37
 tonemap_mode = 3
-tonemap_exposure = 0.8
-tonemap_white = 2.0
-ssao_enabled = true
-ssil_enabled = true
-sdfgi_enabled = true
 glow_enabled = true
+glow_bloom = 0.12
 fog_enabled = true
-fog_light_color = Color(0.395135, 0.482894, 0.519378, 1)
-fog_density = 0.015
-fog_sky_affect = 0.0
-fog_height = 1.0
+fog_mode = 1
+fog_light_color = Color(0.34080002, 0.47617337, 0.71, 1)
+fog_light_energy = 1.08
+fog_density = 0.6628
+fog_sky_affect = 0.18
+fog_depth_curve = 1.6817936
+fog_depth_begin = 2.0
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_1lvu4"]
 dof_blur_far_distance = 40.0
@@ -60,11 +58,15 @@ sun = NodePath("../../Scene/DirectionalLight3D")
 [node name="Scene" type="Node3D" parent="." unique_id=509413802]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Scene" unique_id=325201323]
-environment = SubResource("Environment_f2ci6")
+environment = SubResource("Environment_21xg8")
 camera_attributes = SubResource("CameraAttributesPractical_1lvu4")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Scene" unique_id=1020057044]
 transform = Transform3D(0.172923, -0.634301, 0.753499, 0.000308392, 0.765058, 0.643961, -0.984935, -0.111123, 0.132492, 0, 0, 0)
+light_color = Color(1, 0.94983333, 0.93, 1)
+light_energy = 2.251
+light_specular = 1.536
+shadow_enabled = true
 directional_shadow_mode = 0
 sky_mode = 1
 
@@ -74,6 +76,7 @@ sky_mode = 1
 layer = -100
 
 [node name="SpaceBG_img" type="TextureRect" parent="BGCanvasLayer" unique_id=2115021890]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
