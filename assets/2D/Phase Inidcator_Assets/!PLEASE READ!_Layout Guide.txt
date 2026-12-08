@@ -1,0 +1,10 @@
+EVERYTHING HERE IS IN REFERENCE TO "Phase Indicator_MOCKUP" INCLUDED IN THE ZIP, UNLESS SPECIFIED OTHERWISE
+
+The "Phase Indicator_MOCKUP" is split into 3 distinct sections; "Vase_..." (the vase/pot-shaped object to the left), "Phase_main_..." (the main orange "bar") & "Phase_sub_... (the black, rectangle under the orange bar)
+
+In exception to the "Command" phase, each phases 1-6 (I - VI) will have a sub-phase going in the order Movement > Attack > Ramming > Boarding (as per the designers when I last asked)
+
+"Vase_..." will always match the "Phase_sub_..." file in name. 
+
+The only time a "Sub-phase" is not applicable is when "Main_phase_Command" is in use, in which case "Phase_sub_None" is displayed along with "Vase_Command"
+

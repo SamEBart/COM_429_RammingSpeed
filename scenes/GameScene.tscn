@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://cqxjxq25t6wuy" path="res://scenes/Cursors/unit_cursor.tscn" id="13_ydfkh"]
 [ext_resource type="PackedScene" uid="uid://drnml1p5mkewc" path="res://scenes/ui/phase_hud.tscn" id="14_phasehud"]
 [ext_resource type="PackedScene" uid="uid://bobxyec6w7tm7" path="res://scenes/ui/ship_card.tscn" id="15_shipstats"]
+[ext_resource type="PackedScene" path="res://scenes/ui/phase_bar.tscn" id="16_phasebar"]
 
 [sub_resource type="Environment" id="Environment_f2ci6"]
 background_mode = 3
@@ -45,6 +46,8 @@ dof_blur_far_transition = 45.0
 [node name="PhaseHud" parent="." unique_id=793575313 instance=ExtResource("14_phasehud")]
 
 [node name="ShipStats" parent="." unique_id=1330211925 instance=ExtResource("15_shipstats")]
+
+[node name="PhaseBar" parent="." instance=ExtResource("16_phasebar")]
 
 [node name="CameraParent" type="Node3D" parent="." unique_id=196652453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.117906, 15.1842, 10.1434)
