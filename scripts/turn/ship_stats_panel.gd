@@ -17,6 +17,18 @@ const _SPEED_GRADES := {
 	5: "Sailing Speed",
 	6: "Sailing Speed",
 }
+## GDD 3.5 turn budget: sides the bow may turn away from where it started this Command, by overall speed.
+## The steering-crew limit still applies too. The ship gets whichever is lower.
+const _TURN_BUDGET := {
+	-1: 1,
+	0: 0,
+	1: 1,
+	2: 2,
+	3: 1,
+	4: 0,
+	5: 0,
+	6: 0,
+}
 const _TRIREME_CAPACITY := 250
 const _QUADRIREME_CAPACITY := 650
 const _TRIREME_ENGINEERS := 8
@@ -83,7 +95,7 @@ func _ready() -> void:
 	]
 	_cheat_pairs = [%HpCheatRow, %EngCheatRow, %MarineCheatRow]
 	var hp_tip := "Flotation hits left. The ship sinks at 0.\nThe buttons only work in test mode."
-	var turn_tip := "Turn the bow one side per press.\n2 steering crew: turn freely. 1 crew: one side. 0 crew: no turning.\nNeeds a living commander."
+	var turn_tip := "Turn the bow one side per press.\n2 steering crew: turn freely. 1 crew: one side. 0 crew: no turning.\nSpeed also limits turning: Drifting and Ramming Speed or faster cannot turn,\nSlow, Fast, and Backing turn 1 side, Normal turns 2.\nNeeds a living commander."
 	var sail_tip := "Raise or lower the sail. Up adds speed.\nNeeds 1 deck crew on the mast and a living commander."
 	var speed_tip := "How many hexes the ship sails this turn. Negative backs up.\nSpeed can rise by 1 per turn. The dots on the map show the path.\nNeeds a living commander."
 	_explain(_type_label, "Hull type and ship number.\nA Trireme slows by up to 2 per turn, a Quadrireme by 1.")
@@ -99,8 +111,6 @@ func _ready() -> void:
 	_explain(_slower, speed_tip)
 	_explain(_faster, speed_tip)
 	_explain(_speed_label, speed_tip)
-	_explain(_weapon_btn, "Long Range Fire: this ship's ballista or catapult.")
-	_explain(_archer_btn, "Long Range Fire: archers. Range 1. No recharge.")
 	_explain(_deck_label, "Deck crew with no job. Put them on steering or the mast.")
 	_explain(_steer_label, "Deck crew at the steering oars, up to 2.\n2 turn freely, 1 turns one side, 0 cannot turn.")
 	_explain(%SteerMinus, "Deck crew at the steering oars, up to 2.\n2 turn freely, 1 turns one side, 0 cannot turn.")
@@ -225,6 +235,22 @@ func _refresh_weapon_line() -> void:
 	_archer_btn.modulate = Color.WHITE if _ship._lrfMode == 0 else Color(0.7, 0.7, 0.7)
 	_weapon_btn.modulate = Color.WHITE if _ship._lrfMode == 1 else Color(0.7, 0.7, 0.7)
 	_weapon_btn.disabled = siege == null
+	_archer_btn.tooltip_text = _archer_tip()
+	_weapon_btn.tooltip_text = _siege_tip(siege, loaded)
+
+
+## Long Range Fire hover text. Numbers match Combat/LRF.gd and Ship.gd.
+func _archer_tip() -> String:
+	return "Archers - Long Range Fire\nRange: 1 hex (next to you).\nEach archer rolls a D6. A 6 kills one enemy crew member.\nNo reload. %d archers aboard.\nCannot fire while boarding." % _ship._marineArchers.size()
+
+
+func _siege_tip(siege, loaded: bool) -> String:
+	var state := "Loaded and ready." if loaded else "Reloading: %d more phase(s)." % siege._reloadTimer
+	if _ship._ballista:
+		return "Ballista - Long Range Fire\nRange: 1 to 4 hexes.\nRolls a D4. Hits if the roll is at or under the range, so it is surer at long range.\nA hit kills one enemy crew member.\nReload: 2 phases. %s\nNeeds a living engineer. Cannot fire while boarding." % state
+	if _ship._catapult:
+		return "Catapult - Long Range Fire\nRange: 2 to 6 hexes. Cannot hit a ship right next to you.\nRolls a D6. Hits if the roll is at or under the range.\nA hit rolls the catapult table: hull, mast, oars, weapon, crew, or a hole.\nReload: 1 phase. %s\nNeeds a living engineer. Cannot fire while boarding." % state
+	return "No ballista or catapult on this ship."
 
 
 func show_ship(unit: Node) -> void:
@@ -276,8 +302,26 @@ func _turn(steps: int) -> void:
 		else:
 			_Log.push("%s has 1 steering crew and can turn one side this Command." % _ship.name)
 		return
+	if limited and _sides_from_start(steps) > _turn_budget():
+		_Log.push("%s at %s can turn %d side(s) this Command." % [_ship.name, _grade_name(), _turn_budget()])
+		return
 	_ship.turn_facing(steps)
 	_orders_changed()
+
+
+func _turn_budget() -> int:
+	return int(_TURN_BUDGET.get(_ship.get_overall_speed(), 0))
+
+
+func _grade_name() -> String:
+	return str(_SPEED_GRADES.get(_ship.get_overall_speed(), ""))
+
+
+## Sides between where the bow started this Command and where this press would leave it.
+func _sides_from_start(steps: int) -> int:
+	var sides := Ship.HEX_DIR.size()
+	var away := posmod(_ship._facing + steps - _ship._command_start_facing, sides)
+	return mini(away, sides - away)
 
 
 func _toggle_mast() -> void:

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://uls4rbg8wji4" path="res://scripts/turn/ship_stats_panel.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://hvbnwxap3m2o" path="res://assets/2D/Ship Card_Sail_Up.png" id="2_base"]
 [ext_resource type="Texture2D" uid="uid://jubvolk6eene" path="res://assets/2D/HP_Bar.png" id="3_hp"]
+[ext_resource type="Texture2D" uid="uid://6buodh4i6wmn" path="res://assets/2D/HP_Bar_Mask.png" id="3_hp_mask"]
 [ext_resource type="Texture2D" uid="uid://bju8y7mu7yrne" path="res://assets/2D/Button_Turn_Middle.png" id="4_wheel"]
 [ext_resource type="Texture2D" uid="uid://bk3d744r6a4ia" path="res://assets/2D/Button_Turn_Left.png" id="5_turn_l"]
 [ext_resource type="Texture2D" uid="uid://nygy6agjfyex" path="res://assets/2D/Button_Turn_Right.png" id="6_turn_r"]
@@ -148,20 +149,11 @@ anchor_left = 0.08
 anchor_top = 0.155
 anchor_right = 0.92
 anchor_bottom = 0.255
+offset_left = 19.720001
+offset_right = -3.7200012
 mouse_filter = 1
 
-[node name="HpFill" type="ColorRect" parent="Host/Panel/Stack/Card/Overlay/HpSlot" unique_id=64369020]
-unique_name_in_owner = true
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.2
-anchor_right = 1.0
-anchor_bottom = 0.8
-mouse_filter = 2
-color = Color(0.55, 0.12, 0.12, 0.9)
-
-[node name="HpArt" type="TextureRect" parent="Host/Panel/Stack/Card/Overlay/HpSlot" unique_id=1133923842]
+[node name="HpAspect" type="AspectRatioContainer" parent="Host/Panel/Stack/Card/Overlay/HpSlot" unique_id=1253978634]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -169,9 +161,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+ratio = 8.542
+
+[node name="HpArt" type="TextureRect" parent="Host/Panel/Stack/Card/Overlay/HpSlot/HpAspect" unique_id=1133923842]
+layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("3_hp")
 expand_mode = 1
-stretch_mode = 5
+
+[node name="HpMask" type="TextureRect" parent="Host/Panel/Stack/Card/Overlay/HpSlot/HpAspect/HpArt" unique_id=98973078]
+clip_children = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.02
+anchor_top = 0.17
+anchor_right = 0.97
+anchor_bottom = 0.83
+mouse_filter = 2
+texture = ExtResource("3_hp_mask")
+expand_mode = 1
+
+[node name="HpFill" type="ColorRect" parent="Host/Panel/Stack/Card/Overlay/HpSlot/HpAspect/HpArt/HpMask" unique_id=64369020]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.750307, 0.07846785, 0.07846785, 0.578)
 
 [node name="Direction" type="Label" parent="Host/Panel/Stack/Card/Overlay" unique_id=114924065]
 unique_name_in_owner = true
@@ -181,10 +198,11 @@ anchor_left = 0.72
 anchor_top = 0.26
 anchor_right = 0.94
 anchor_bottom = 0.34
-offset_left = 52.47998
-offset_top = -1.9599915
-offset_right = 11.134979
+offset_left = -0.86001587
+offset_top = -8.959991
+offset_right = -35.205017
 offset_bottom = -1.9600067
+scale = Vector2(2.025, 2.025)
 theme_override_colors/font_color = Color(0.14, 0.09, 0.04, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
 theme_override_constants/shadow_offset_x = 1
@@ -192,6 +210,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("13_caligo")
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 2
+uppercase = true
 
 [node name="Play" type="Control" parent="Host/Panel/Stack/Card/Overlay" unique_id=2097095591]
 unique_name_in_owner = true

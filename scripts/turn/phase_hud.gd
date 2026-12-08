@@ -12,6 +12,7 @@ const _TurnPathPreview := preload("res://scripts/turn/turn_path_preview.gd")
 @onready var _status: Label = %Status
 @onready var _hint: Label = %Hint
 @onready var _advance: Button = %Advance
+@onready var _turn_label: Label = %TurnLabel
 @onready var _end_match: Button = %EndMatch
 @onready var _legacy: CheckButton = %Legacy
 @onready var _legacy_row: HBoxContainer = %LegacyRow
@@ -40,8 +41,9 @@ func _ready() -> void:
 
 
 func _lock_layout() -> void:
-	var width := maxf(280.0, _widest_button() + 24.0)
-	_panel.custom_minimum_size.x = width
+	## The paper art is 468x301. Wide enough for the longest button text plus the paper's side margins, at that shape.
+	var width := maxf(300.0, _widest_button() + 140.0)
+	_panel.custom_minimum_size = Vector2(width, width * 301.0 / 468.0)
 	var inner := width - 28.0
 	_status.custom_minimum_size = Vector2(inner, _wrapped_height(_status, "Execution 6 of 6 - Long Range Fire - turn 999", inner))
 	var mode_height := maxf(_wrapped_height(_mode, _mode_text(false), inner), _wrapped_height(_mode, _mode_text(true), inner))
@@ -91,8 +93,21 @@ func _refresh(_phase: TurnController.Phase, _execution_step: int, _turn_number: 
 	_end_match.disabled = TurnController.phase == TurnController.Phase.GAME_OVER
 	_advance.disabled = TurnController.phase == TurnController.Phase.COMMAND and TurnController.local_ready
 	_hint.text = _hint_for(TurnController.phase, TurnController.action_step)
+	_advance.tooltip_text = _advance_tip()
+	_turn_label.text = _turn_text()
+
+
+## Line above the button. Command names whose orders are being set. The phases show the turn number.
+func _turn_text() -> String:
+	match TurnController.phase:
+		TurnController.Phase.COMMAND:
+			return "%s's Turn" % _local_player_name()
+		TurnController.Phase.EXECUTION:
+			return "Turn %d" % TurnController.turn_number
+		TurnController.Phase.GAME_OVER:
+			return "Game Over"
+	return "New Match"
 	_mode.text = _mode_text(TurnController.test_mode)
-	_legacy_row.visible = TurnController.test_mode
 	_legacy.set_pressed_no_signal(not TurnController.use_phase_movement)
 
 
@@ -107,10 +122,62 @@ func _mode_text(test_mode: bool) -> String:
 
 
 func _local_player_name() -> String:
+	return _player_name(TurnController.local_player_id)
+
+
+func _player_name(id: int) -> String:
 	for node in get_tree().get_nodes_in_group("players"):
-		if node is Player and node.getPlayerId() == TurnController.local_player_id:
+		if node is Player and node.getPlayerId() == id:
 			return node.getName()
-	return "Player %d" % TurnController.local_player_id
+	return "Player %d" % id
+
+
+## Hover text for the top-left button. Says what this press does, and in Command whose orders it locks and who goes next.
+func _advance_tip() -> String:
+	var humans := Global.humanPlayers
+	match TurnController.phase:
+		TurnController.Phase.SETUP:
+			var who := "%d players take turns giving orders, starting with %s." % [humans, _player_name(1)]
+			if humans <= 1:
+				who = "You give orders for %s. The computer plays the other fleets." % _player_name(1)
+			return "Begin Match\nStarts the game and opens the first Command phase.\n%s" % who
+		TurnController.Phase.GAME_OVER:
+			return "Begin Match\nThe match is over. Press to start a new one."
+		TurnController.Phase.COMMAND:
+			if TurnController.test_mode:
+				return "Lock Command (test mode)\nSkips the player order and starts phase I right away."
+			return _ready_tip(humans)
+		TurnController.Phase.EXECUTION:
+			if TurnController.action_step == TurnController.ActionStep.LONG_RANGE_FIRE:
+				return _fire_tip()
+			return "%s\n%s" % [TurnController.get_advance_button_text(), _hint.text]
+	return ""
+
+
+func _fire_tip() -> String:
+	var next := "the next phase" if TurnController.boarding_before_fire else "Boarding"
+	return ("Finish Long Range Fire\n"
+		+ "Before pressing: left click one of your ships, pick Archers or its siege weapon on the card,\n"
+		+ "then right click an enemy inside the highlighted range.\n"
+		+ "Pressing fires every ship that has a target, all at once, then opens %s.\n\n" % next
+		+ "Archers: 1 hex. D6 per archer, a 6 kills one crew.\n"
+		+ "Ballista: 1-4 hexes. D4 at or under the range kills one crew. Reloads 2 phases.\n"
+		+ "Catapult: 2-6 hexes. D6 at or under the range rolls the catapult table. Reloads 1 phase.\n"
+		+ "Ships in a boarding action cannot fire. A siege weapon that does not fire keeps reloading.")
+
+
+func _ready_tip(humans: int) -> String:
+	var current := TurnController.local_player_id
+	var tip := "Ready\nNow choosing: %s.\nSet speed, sail, and crew for your ships, then press Ready to lock them in." % _player_name(current)
+	if humans <= 1:
+		return tip + "\nPressing Ready plays the turn out over phases I to VI."
+	var order: Array[String] = []
+	for id in range(1, humans + 1):
+		order.append(_player_name(id))
+	tip += "\nTurn order: %s." % " > ".join(order)
+	if current < humans:
+		return tip + "\nNext to choose: %s. Hand them the seat after you press Ready." % _player_name(current + 1)
+	return tip + "\n%s chooses last. Pressing Ready plays the turn out over phases I to VI." % _player_name(current)
 
 
 func _on_legacy_toggled(on: bool) -> void:
