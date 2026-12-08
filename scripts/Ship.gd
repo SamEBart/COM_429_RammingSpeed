@@ -67,6 +67,7 @@ var _mastHP: int;
 var _isMastUp: bool = true
 var _isMastDown: bool = false
 var _mastTimer: int = 0
+var _speed_locked: bool = false			#True for the Command a backing ship catches the wind
 var _beakHP: int;
 var _beakHPMax: int
 var _holes: int
@@ -116,20 +117,35 @@ func set_mast_down(down: bool) -> void:
 	_isMastUp = not down
 
 
-## Raising the sail takes a turn. The order waits in _mastTimer and the sail draws next Command.
+## Raising and lowering the sail take a turn. _mastTimer is 1 for a waiting raise and -1 for a waiting lower.
 func order_sail_raise() -> void:
 	_mastTimer = 1
+
+
+func order_sail_lower() -> void:
+	_mastTimer = -1
 
 
 func is_sail_raising() -> bool:
 	return _mastTimer > 0
 
 
-## Called when Command starts. A waiting raise order puts the sail up now.
+func is_sail_lowering() -> bool:
+	return _mastTimer < 0
+
+
+## Called when Command starts. A waiting order moves the sail now.
+## A ship backing when its sail draws is set to Overall Speed 2 and cannot speed up this Command.
 func finish_sail_raise() -> void:
+	_speed_locked = false
 	if _mastTimer > 0:
-		_mastTimer = 0
 		set_mast_down(true)
+		if _rowingSpeed < 0:
+			_rowingSpeed = 0
+			_speed_locked = true
+	elif _mastTimer < 0:
+		set_mast_down(false)
+	_mastTimer = 0
 
 
 ## Oar speed capped at 4. Mast down can raise overall speed to 6.
