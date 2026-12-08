@@ -50,9 +50,9 @@ static func apply_rowing_adjustment(current: int, delta: int, kind: ShipKind) ->
 
 ## Movement speed for this order.
 ## Rowing speed is clamped to -1..4 first. A lowered mast then adds 2, up to 6.
-## Backing up (rowing speed below 0) does not receive the mast bonus.
+## Backing up still receives the mast bonus, so rowing -1 with the sail drawing moves at 1.
 static func overall_speed(rowing_speed: int, mast_down: bool) -> int:
 	var base_speed := clampi(rowing_speed, MIN_SPEED, MAX_BASE_SPEED)
-	if mast_down and base_speed >= 0:
+	if mast_down:
 		return mini(base_speed + MAST_DOWN_BONUS, MAX_OVERALL_SPEED)
 	return base_speed

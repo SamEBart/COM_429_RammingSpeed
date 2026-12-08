@@ -116,6 +116,22 @@ func set_mast_down(down: bool) -> void:
 	_isMastUp = not down
 
 
+## Raising the sail takes a turn. The order waits in _mastTimer and the sail draws next Command.
+func order_sail_raise() -> void:
+	_mastTimer = 1
+
+
+func is_sail_raising() -> bool:
+	return _mastTimer > 0
+
+
+## Called when Command starts. A waiting raise order puts the sail up now.
+func finish_sail_raise() -> void:
+	if _mastTimer > 0:
+		_mastTimer = 0
+		set_mast_down(true)
+
+
 ## Oar speed capped at 4. Mast down can raise overall speed to 6.
 func get_overall_speed() -> int:
 	return SpeedCalculator.overall_speed(_rowingSpeed, _isMastDown)

@@ -328,6 +328,7 @@ func _enter(next: Phase) -> void:
 		local_ready = false
 		for node in get_tree().get_nodes_in_group("ships"):
 			if node is Ship:
+				node.finish_sail_raise()
 				node.begin_command()
 	_Log.push("\nTurnController: %s\n" % get_phase_label())
 	phase_changed.emit(phase, execution_step, turn_number)

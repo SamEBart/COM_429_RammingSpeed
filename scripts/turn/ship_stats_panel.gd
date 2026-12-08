@@ -287,6 +287,10 @@ func _change_speed(delta: int) -> void:
 	if limited and not _ship.can_change_speed_to(_ship._rowingSpeed + delta):
 		_Log.push("%s has reached its speed change for this turn." % _ship.name)
 		return
+	var sail_up := _ship._isMastDown or _ship.is_sail_raising()
+	if limited and sail_up and _ship._rowingSpeed + delta < 0:
+		_Log.push("%s cannot back oars with the sail up. Lower the sail first." % _ship.name)
+		return
 	_ship.adjust_rowing_speed(delta)
 	_orders_changed()
 
@@ -330,7 +334,14 @@ func _toggle_mast() -> void:
 	if not TurnController.test_mode and _ship.mast_crew() == 0:
 		_Log.push("%s needs a deck crew member on the mast." % _ship.name)
 		return
-	_ship.set_mast_down(not _ship._isMastDown)
+	if _ship._isMastDown or TurnController.test_mode:
+		_ship.set_mast_down(not _ship._isMastDown)
+	elif _ship.is_sail_raising():
+		_ship._mastTimer = 0
+		_Log.push("%s cancelled raising sail." % _ship.name)
+	else:
+		_ship.order_sail_raise()
+		_Log.push("%s is raising sail. It will draw next Command." % _ship.name)
 	_orders_changed()
 
 
@@ -508,6 +519,8 @@ func _show_current() -> void:
 	var speed := _ship.get_overall_speed()
 	_speed_label.text = str(speed)
 	_speed_name.text = str(_SPEED_GRADES.get(speed, ""))
+	if _ship.is_sail_raising():
+		_speed_name.text += " (raising sail)"
 	_mast_up.visible = _ship._isMastUp
 	_mast_down.visible = not _ship._isMastUp
 	if _ship.has_commander():
