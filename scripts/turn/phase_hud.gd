@@ -3,7 +3,7 @@ extends CanvasLayer
 ## %Name nodes are unique names in that scene. MenuFrame still lets you drag and scale in play.
 
 const _DESERT_TILE := preload("res://Resources/Tiles/Desert.tres")
-const _WATER_MATERIAL := preload("res://assets/Materials/Shaders/water_shader.tres")
+const _WATER_MATERIAL := preload("res://assets/Materials/Shaders/WaterMat.tres")
 const _MenuFrame := preload("res://scripts/turn/menu_frame.gd")
 const _TurnPathPreview := preload("res://scripts/turn/turn_path_preview.gd")
 

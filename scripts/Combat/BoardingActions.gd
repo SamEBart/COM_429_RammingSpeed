@@ -306,8 +306,8 @@ func ship_area_entered(self_ship: Ship, target: Ship):
 		else:
 			firstShip = target; secondShip = self_ship
 		var direction = 0
-		var firstY = snapped(firstShip.rotation_degrees.y, 10)
-		var secondY = snapped(secondShip.rotation_degrees.y, 10)
+		var firstY = ceil(fposmod(snapped(firstShip.rotation_degrees.y, 10), 360) )
+		var secondY = ceil(fposmod(snapped(secondShip.rotation_degrees.y, 10), 360) )
 		
 		#Check if Ships are Beak to Beak
 		if ceil(fposmod(firstY + 180, 360)) == secondY or ceil(fposmod(firstY - 180, 360)) == secondY:

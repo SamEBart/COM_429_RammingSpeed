@@ -38,13 +38,11 @@ func _can_lrf(ship: Ship) -> bool:
 func _fire_siege(ship: Ship) -> bool:
 	if not ship.has_living_engineer():
 		return false
-	if ship._ballista and ship._ballista.isLoaded() and not ship._ballista.isBroken():
-		ballistaFire(ship)
-		_Log.push("Fired %s's Ballista!" % ship.name)
+	if ship._ballista and not ship._ballista.isBroken():
+		determineBallistaAction(ship)
 		return true
-	if ship._catapult and ship._catapult.isLoaded() and not ship._catapult.isBroken():
-		catapultFire(ship)
-		_Log.push("Fired %s's Catapult!" % ship.name)
+	if ship._catapult and not ship._catapult.isBroken():
+		determineCatapultAction(ship)
 		return true
 	return false
 
@@ -55,7 +53,7 @@ func archerFire(ship: Ship):
 		var archers = ship.getArchers()
 		_Log.push("Ship: %s attacks: %s" % [ship.name, ship._enemyTarget.name])
 		for i in archers.size():
-			if randi_range(1, 6) == 6:
+			if randi_range(1, 6) >= 3:
 				Charts.singleCrewCasualty(target)
 #endregion
 
