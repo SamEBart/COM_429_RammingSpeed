@@ -293,6 +293,15 @@ func _play_slide() -> void:
 	if _tile.biome == "Beach" or _tile.biome == "Island":
 		position.y += 0.35
 		rotation_degrees.z += 10
+	
+	#If Ships collide move them aaround so they are not directly ontop of each other
+	if _inCollision and _boardingTarget and position.x == _boardingTarget.position.x:
+		var firstShip = self
+		var secondShip = _boardingTarget
+		var firstY = ceil(fposmod(snapped(firstShip.rotation_degrees.y, 10), 360) )
+		var secondY = ceil(fposmod(snapped(secondShip.rotation_degrees.y, 10), 360) )
+		firstShip.position.z += .65
+		secondShip.position.z -= .65
 
 
 ## The hull's bow is the ship's local +X. look_at aims local -Z, then a quarter turn brings the bow onto that hex.

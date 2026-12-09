@@ -53,7 +53,7 @@ func archerFire(ship: Ship):
 		var archers = ship.getArchers()
 		_Log.push("Ship: %s attacks: %s" % [ship.name, ship._enemyTarget.name])
 		for i in archers.size():
-			if randi_range(1, 6) == 6:
+			if randi_range(1, 6) >= 3:
 				Charts.singleCrewCasualty(target)
 #endregion
 
