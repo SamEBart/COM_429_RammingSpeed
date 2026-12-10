@@ -255,7 +255,7 @@ func boardingMelee(ship):
 	
 	#Check if ship died in order to give attacking ship a kill point so that if they are...
 	#...ramming on a terrain tile they can be put back in the water
-	if Global.isShipDead(ship.target) and ship._tile.biome != "Ocean":
+	if Global.isShipDead(target) and ship._tile.biome != "Ocean":
 		Global.baRemoveShip(target)
 		for n in WorldMap.get_tile_neighbors(ship._tile):
 			if n.biome == "Ocean" and n.occupier.size() == 0:
