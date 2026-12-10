@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://chkcsfg3npqrm"]
 
 [ext_resource type="Script" uid="uid://nw8gc621w0dl" path="res://scripts/Title/title_screen.gd" id="1_s4lrb"]
-[ext_resource type="Texture2D" uid="uid://bcv81jsdy41eu" path="res://assets/TitleScreen/Ramming Speed - Main Menu v3.jpg" id="2_3yumr"]
+[ext_resource type="Texture2D" uid="uid://pddvlmgg6gs8" path="res://assets/TitleScreen/Ramming Speed - Main MenuV3.2.jpg" id="2_3yumr"]
 [ext_resource type="FontFile" uid="uid://domonsy8xpxno" path="res://assets/TitleScreen/BELL MT Bold.TTF" id="3_s4lrb"]
 [ext_resource type="Script" uid="uid://cjdscmekypemk" path="res://scripts/Title/volume_slider.gd" id="4_mgrm8"]
 [ext_resource type="Script" uid="uid://c18kavyj2eg5f" path="res://scripts/Title/full_screen.gd" id="6_e54dn"]
@@ -43,7 +43,7 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_g4v7s")
 
 [node name="RammingSpeedLogoTextured" type="Sprite2D" parent="Panel" unique_id=862363184]
-position = Vector2(182, 178)
+position = Vector2(212, 178)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("7_cs5ya")
 
@@ -52,9 +52,10 @@ layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_top = -4.0
-offset_right = 289.0
-offset_bottom = 187.0
+offset_left = 30.0
+offset_top = -14.5
+offset_right = 319.0
+offset_bottom = 197.5
 grow_vertical = 2
 theme_override_constants/separation = 10
 
@@ -172,6 +173,7 @@ text = "Full Screen"
 script = ExtResource("6_e54dn")
 
 [node name="SetUp" type="Panel" parent="." unique_id=313750561]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
