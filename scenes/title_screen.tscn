@@ -43,7 +43,7 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_g4v7s")
 
 [node name="RammingSpeedLogoTextured" type="Sprite2D" parent="Panel" unique_id=862363184]
-position = Vector2(212, 178)
+position = Vector2(229, 183)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("7_cs5ya")
 
@@ -90,6 +90,7 @@ flat = true
 alignment = 2
 
 [node name="Options" type="Panel" parent="." unique_id=895769163]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
