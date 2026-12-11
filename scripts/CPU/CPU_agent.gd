@@ -56,7 +56,6 @@ func get_target(owned_ship):
 		owned_ship.aiTarget = target.occupier[0]
 
 func target_ship_ram(owned_ship):
-	print("target")
 	if owned_ship.aiTarget == null:
 		get_target(owned_ship)
 	
