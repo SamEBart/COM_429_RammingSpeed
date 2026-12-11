@@ -13,9 +13,9 @@ var _isCPU: bool;
 var _profile: String;
 var cpu = load("res://scenes/scn_cpu.tscn");
 
-var _shipClicked: bool;					#Know when Player has a ship selected for an action
-var _attacker: Player;					#Know who Player has selected for thier action, i.e. who is doing the firing in LRF
-var _isReady: bool;						#Know when player is done with their turn/ready to start turn
+var _shipClicked: bool; # Know when Player has a ship selected for an action
+var _attacker: Player; # Know who Player has selected for thier action, i.e. who is doing the firing in LRF
+var _isReady: bool; # Know when player is done with their turn/ready to start turn
 var _totalFighters: int
 var _totalFlotationHits: int
 
@@ -33,7 +33,7 @@ func initiate(name: String, playerId: int, isCPU: bool):
 func _ready() -> void:
 	self.add_to_group("players")
 	
-	if(_isCPU):
+	if (_isCPU):
 		var CPUManager = cpu.instantiate();
 		add_child(CPUManager)
 

@@ -2,16 +2,16 @@ extends Node3D
 
 const _Log = preload("res://scripts/turn/game_log.gd")
 
-@export var tile_cursor_scene : PackedScene
-@export var unit_cursor_scene : PackedScene
-@export var main_camera : Camera3D
-@export var p_finder : Pathfinder
-var selected_tile : Node3D
-var selected_unit : Unit
-var unit_moves : Array[Node3D]
+@export var tile_cursor_scene: PackedScene
+@export var unit_cursor_scene: PackedScene
+@export var main_camera: Camera3D
+@export var p_finder: Pathfinder
+var selected_tile: Node3D
+var selected_unit: Unit
+var unit_moves: Array[Node3D]
 # Cursors
-var tile_cursor : Node3D
-var unit_cursor : Node3D
+var tile_cursor: Node3D
+var unit_cursor: Node3D
 
 
 func _ready() -> void:
@@ -329,15 +329,15 @@ func attempt_range_select(hit, min_range: int, max_range: int):
 
 
 ## move cursor with optional height difference
-func move_cursor(cursor : Node3D, pos : Vector3, height : float = 0):
+func move_cursor(cursor: Node3D, pos: Vector3, height: float = 0):
 	cursor.position = pos
 	if height != 0:
 		tile_cursor.position.y += height
 
 
-func animate_cursor(cursor : Node3D):
+func animate_cursor(cursor: Node3D):
 	var tween = get_tree().create_tween()
-	cursor.scale = Vector3(1,1,1)
+	cursor.scale = Vector3(1, 1, 1)
 	var initial_scale = cursor.scale
 	var target_scale = initial_scale * 1.15
 	tween.set_trans(Tween.TRANS_SPRING)
@@ -346,7 +346,7 @@ func animate_cursor(cursor : Node3D):
 	tween.tween_property(cursor, "scale", initial_scale, 0.2)
 
 
-func hide_cursor(cursor : Node3D):
+func hide_cursor(cursor: Node3D):
 	if cursor:
 		move_cursor(cursor, Vector3.ZERO, -10)
 		cursor.visible = false

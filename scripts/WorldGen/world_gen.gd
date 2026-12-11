@@ -1,14 +1,14 @@
 extends Node
 
 # Dependencies
-@export var settings : GenerationSettings
+@export var settings: GenerationSettings
 @export_category("Dependencies")
-@export var object_placer : ObjectPlacer
-@export var tile_parent : Node3D
+@export var object_placer: ObjectPlacer
+@export var tile_parent: Node3D
 
 # Test-only!
-@export var pfinder : Pathfinder
-@export var proto_unit : PackedScene
+@export var pfinder: Pathfinder
+@export var proto_unit: PackedScene
 
 @export_category("Ship Spawning")
 ## Off is the GDD rule: every team starts in its own corner of the map.
@@ -23,74 +23,79 @@ var allies = 2
 
 ## Different Terrain Tiles to Place (for now villages)
 @export_category("Village Spawning")
-@export var village : PackedScene
+@export var village: PackedScene
 
 ## Different Terrain Tiles to Place (for now villages)
 @export_category("Terrain Spawning")
-@export var beach : PackedScene
-@export var island : PackedScene
-@export var big_rock : PackedScene
-@export var rock : PackedScene
+@export var beach: PackedScene
+@export var island: PackedScene
+@export var big_rock: PackedScene
+@export var rock: PackedScene
 
 ## What to create
 var myShip = preload("res://scenes/Units/prototype_unit.tscn")
 var myPlayer = preload("res://scenes/temp_player.tscn")
 @onready var cameraScriptNode = $"../Interaction_tracker"
 
+static var isLoaded: bool;
+
 ## Starting point: Generate a random seed, create the tiles, place POI's
 func _ready() -> void:
-	print(Global.difficulty)
-	init_seed()
-	generate_world()
-	
-	# Four players, one per corner. Each gets 3 Triremes and 1 Quadrireme in a V formation.
-	var map_middle := _map_middle()
-	var team_tiles: Array = []
-	var tri_count := 0
-	var quad_count := 0
-	for i in Global.totalPlayers:
-		var info: Dictionary = SPAWN_PLAYERS[i]
+	print(isLoaded);
+	if not isLoaded:
+		isLoaded = true;
+		print(Global.difficulty)
+		init_seed()
+		generate_world()
 		
-		var isCPU = false
-		if info["player_type"] == "CPU":
-			isCPU = true
+		# Four players, one per corner. Each gets 3 Triremes and 1 Quadrireme in a V formation.
+		var map_middle := _map_middle()
+		var team_tiles: Array = []
+		var tri_count := 0
+		var quad_count := 0
+		for i in Global.totalPlayers:
+			var info: Dictionary = SPAWN_PLAYERS[i]
 			
-		var player = _inst_player(info["name"], i + 1, isCPU)
-		var tiles: Array[Tile] = []
-		if info.has("opposite_of"):
-			tiles = _opposite_tiles(team_tiles[info["opposite_of"]], map_middle)
-		else:
-			var target := _map_corner(info["corner"])
-			if spawn_close_for_testing:
-				target = _close_spot(map_middle, target)
-			tiles = _team_tiles(target, info["facing"])
-		team_tiles.append(tiles)
-		if tiles.is_empty():
-			push_error("No room to spawn %s's ships." % info["name"])
-			continue
-		var quad_slot := randi_range(0, tiles.size() - 1)
-		for slot in tiles.size():
-			var tile := tiles[slot]
-			var is_quad: bool = slot == quad_slot
-			var ship_name := ""
-			if is_quad:
-				quad_count += 1
-				ship_name = "Quad %02d" % quad_count
+			var isCPU = false
+			if info["player_type"] == "CPU":
+				isCPU = true
+				
+			var player = _inst_player(info["name"], i + 1, isCPU)
+			var tiles: Array[Tile] = []
+			if info.has("opposite_of"):
+				tiles = _opposite_tiles(team_tiles[info["opposite_of"]], map_middle)
 			else:
-				tri_count += 1
-				ship_name = "Tri %02d" % tri_count
-			_inst_ship(player, ship_name, tile, info["facing"], is_quad, info["color"])
-		if i + 1 == TurnController.local_player_id:
-			_place_camera_behind(player, info["facing"])
-	
-#	create_starting_units(allies)  ## prototyping pathfinding and units
+				var target := _map_corner(info["corner"])
+				if spawn_close_for_testing:
+					target = _close_spot(map_middle, target)
+				tiles = _team_tiles(target, info["facing"])
+			team_tiles.append(tiles)
+			if tiles.is_empty():
+				push_error("No room to spawn %s's ships." % info["name"])
+				continue
+			var quad_slot := randi_range(0, tiles.size() - 1)
+			for slot in tiles.size():
+				var tile := tiles[slot]
+				var is_quad: bool = slot == quad_slot
+				var ship_name := ""
+				if is_quad:
+					quad_count += 1
+					ship_name = "Quad %02d" % quad_count
+				else:
+					tri_count += 1
+					ship_name = "Tri %02d" % tri_count
+				_inst_ship(player, ship_name, tile, info["facing"], is_quad, info["color"])
+			if i + 1 == TurnController.local_player_id:
+				_place_camera_behind(player, info["facing"])
+		
+	#	create_starting_units(allies)  ## prototyping pathfinding and units
 
 
 # Randomize if no seed has been set
 func init_seed():
 	if settings.map_seed == 0 or settings.map_seed == null:
 		print("Randomizing seed")
-		settings.biome_noise.seed = randi() #New map_seed for this generation
+		settings.biome_noise.seed = randi() # New map_seed for this generation
 		settings.heightmap_noise.seed = randi()
 		settings.ocean_noise.seed = randi()
 	else:
@@ -100,35 +105,37 @@ func init_seed():
 
 
 ## placeholder functionality for placing units onto the map
-func create_starting_units(count : int):
-	var safety_count = 0 #Add safety counter in case no valid tiles
+func create_starting_units(count: int):
+	var safety_count = 0 # Add safety counter in case no valid tiles
 	## Test pathfinder
 	while count > 0 and safety_count < 50:
-		var r_tile : Tile = WorldMap.map.pick_random()
+		var r_tile: Tile = WorldMap.map.pick_random()
 		if r_tile.mesh_data.type != Tile.biome_type.Ocean or r_tile.occupier != null:
 			safety_count += 1
 			continue
-		var unit : Unit = proto_unit.instantiate()
+		var unit: Unit = proto_unit.instantiate()
 		add_child(unit)
+		unit.set_owner(self);
 		unit.place_unit(r_tile.position, r_tile)
 ##		unit.occupy_tile(r_tile)
 		count -= 1
 
 ## Carter's Creating Player combined with Melia's create_starting_units
-func _inst_player(name, id, isCPU=false):
+func _inst_player(name, id, isCPU = false):
 	var playerInstance = myPlayer.instantiate()
 	playerInstance.initiate(name, id, isCPU)
 	add_child(playerInstance)
+	playerInstance.set_owner(self);
 	playerInstance.add_to_group("players")
 	return playerInstance
 
 ## Carter's Creating and Placing Trimeme Ships combined with Melia's create_starting_units
 func _inst_tri(owner, name):
-	var safety_count = 0 #Add safety counter in case no valid tiles
+	var safety_count = 0 # Add safety counter in case no valid tiles
 	var done = false
 	## Test pathfinder
 	while !done and safety_count < 50:
-		var r_tile : Tile = WorldMap.map.pick_random()
+		var r_tile: Tile = WorldMap.map.pick_random()
 		if r_tile.mesh_data.type != Tile.biome_type.Ocean or r_tile.occupier.size() > 0:
 			safety_count += 1
 			continue
@@ -138,6 +145,7 @@ func _inst_tri(owner, name):
 		unit.name = name
 		owner.appendShip(unit)
 		add_child(unit)
+		unit.set_owner(self);
 		unit.place_unit(r_tile.position, r_tile)
 		done = true
 
@@ -288,12 +296,13 @@ func _inst_ship(owner: Player, ship_name: String, tile: Tile, facing: int, is_qu
 	tag.modulate = tint
 	tag.position = Vector3(0, 1.2, 0)
 	unit.add_child(tag)
+	tag.set_owner(self);
 
 
 ## Start of world_generation, time each step
 func generate_world():
 	var starttime = Time.get_ticks_msec()
-	var interval = {"Start of Generation!" : starttime}
+	var interval = {"Start of Generation!": starttime}
 	
 	## Get all positions through the gridmapper
 	var mapper = GridMapper.new()
@@ -341,7 +350,7 @@ func generate_world():
 
 
 ## This mess of a function loops through the timing results of generate_world and prints them
-func print_generation_results(start : float, dict : Dictionary):
+func print_generation_results(start: float, dict: Dictionary):
 	print("\n")
 	var last_val = start
 	var total = 0
@@ -355,7 +364,7 @@ func print_generation_results(start : float, dict : Dictionary):
 		last_val = val
 		total += passed
 	var s = "ms"
-	if total > 999: 
+	if total > 999:
 		s = "s"
 		total *= 0.001
 	print("Total completion time: ", total, s)
@@ -363,8 +372,8 @@ func print_generation_results(start : float, dict : Dictionary):
 
 ## Ignore buffer and ocean to return for object placer
 func get_placeable_tiles() -> Array[Tile]:
-	var placeable_tiles : Array[Tile] = []
-	for tile : Tile in WorldMap.map:
+	var placeable_tiles: Array[Tile] = []
+	for tile: Tile in WorldMap.map:
 		if tile.pos_data.buffer or not tile.placeable:
 			continue
 		placeable_tiles.append(tile)

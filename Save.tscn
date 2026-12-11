@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://c7ynn6b1fvaac"]
+
+[ext_resource type="PackedScene" uid="uid://drnml1p5mkewc" path="res://scenes/ui/phase_hud.tscn" id="1_f3ctt"]
+[ext_resource type="PackedScene" uid="uid://bobxyec6w7tm7" path="res://scenes/ui/ship_card.tscn" id="3_ssdhj"]
+[ext_resource type="Script" uid="uid://b28iyxlwylpa5" path="res://scripts/camera_script.gd" id="5_o47ni"]
+[ext_resource type="Script" uid="uid://bjw6prx0uxiil" path="res://scripts/WorldGen/world_gen.gd" id="7_4oa73"]
+[ext_resource type="Resource" uid="uid://d2vlx6mnfatwt" path="res://Resources/GenerationSettings/Islands.tres" id="8_o6kto"]
+[ext_resource type="PackedScene" uid="uid://grijaagmqw4" path="res://scenes/Units/prototype_unit.tscn" id="9_1nfnu"]
+[ext_resource type="PackedScene" uid="uid://53qf0oe4oxbi" path="res://scenes/POI/Small_Island_Scene.tscn" id="10_drkyk"]
+[ext_resource type="PackedScene" uid="uid://dkitegfoaa1e7" path="res://scenes/POI/Average_Island_Scene.tscn" id="11_ll4xx"]
+[ext_resource type="PackedScene" uid="uid://bcfp60h5jytc4" path="res://scenes/POI/Big_Island_Scene.tscn" id="12_p8bla"]
+[ext_resource type="PackedScene" uid="uid://d2ljb7si6nmnr" path="res://scenes/POI/Rock_Scene.tscn" id="13_7w6na"]
+[ext_resource type="Script" uid="uid://bne86up5eweyd" path="res://scripts/WorldGen/object_placer.gd" id="14_36s4k"]
+[ext_resource type="Script" uid="uid://bdy82nphtcvus" path="res://scripts/pathfinder.gd" id="15_1to5n"]
+[ext_resource type="PackedScene" uid="uid://bb3hit25an5ti" path="res://scenes/Cursors/path_overlay.tscn" id="16_8qkid"]
+[ext_resource type="Script" uid="uid://8c4mygj6ghrg" path="res://scripts/interaction.gd" id="17_e7rqj"]
+[ext_resource type="PackedScene" uid="uid://xm2lgya4capr" path="res://scenes/Cursors/hexagon_cursor.tscn" id="18_5jyhi"]
+[ext_resource type="PackedScene" uid="uid://cqxjxq25t6wuy" path="res://scenes/Cursors/unit_cursor.tscn" id="19_0d8xs"]
+[ext_resource type="Script" uid="uid://b31bn3xfkdfs8" path="res://scripts/Save.gd" id="20_slxu8"]
+
+[sub_resource type="Environment" id="Environment_f2ci6"]
+background_mode = 3
+background_color = Color(0, 0.214146, 0.346416, 1)
+background_canvas_max_layer = -100
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_exposure = 0.8
+tonemap_white = 2.0
+ssao_enabled = true
+ssil_enabled = true
+sdfgi_enabled = true
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.395135, 0.482894, 0.519378, 1)
+fog_density = 0.015
+fog_sky_affect = 0.0
+fog_height = 1.0
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_1lvu4"]
+dof_blur_far_distance = 40.0
+dof_blur_far_transition = 45.0
+
+[node name="World" type="Node3D" unique_id=2059965356 groups=["all_sounds"]]
+
+[node name="PhaseHud" parent="." unique_id=793575313 instance=ExtResource("1_f3ctt")]
+
+[node name="ShipStats" parent="." unique_id=1330211925 instance=ExtResource("3_ssdhj")]
+
+[node name="CameraParent" type="Node3D" parent="." unique_id=196652453]
+transform = Transform3D(-0.49999985, 0, -0.8660255, 0, 1, 0, 0.8660255, 0, -0.49999985, -20.600676, 15.1842, -15.3579035)
+
+[node name="Camera3D" type="Camera3D" parent="CameraParent" unique_id=312647012 node_paths=PackedStringArray("sun")]
+transform = Transform3D(1, 0, 0, 0, 0.8867007, 0.46234396, 0, -0.46234396, 0.8867007, 0, 1.8461539, 19.26615)
+current = true
+fov = 28.0
+script = ExtResource("5_o47ni")
+movespeed = 9
+rot = Vector2(-25, -80)
+sun = NodePath("../../Scene/DirectionalLight3D")
+
+[node name="Scene" type="Node3D" parent="." unique_id=509413802]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Scene" unique_id=325201323]
+environment = SubResource("Environment_f2ci6")
+camera_attributes = SubResource("CameraAttributesPractical_1lvu4")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Scene" unique_id=1020057044]
+transform = Transform3D(0.172923, -0.634301, 0.753499, 0.000308392, 0.765058, 0.643961, -0.984935, -0.111123, 0.132492, 0, 0, 0)
+shadow_enabled = true
+directional_shadow_mode = 0
+sky_mode = 1
+
+[node name="TileParent" type="Node3D" parent="Scene" unique_id=1842378827]
+
+[node name="BGCanvasLayer" type="CanvasLayer" parent="." unique_id=1447310450]
+layer = -100
+
+[node name="Builder" type="Node" parent="." unique_id=522099863]
+
+[node name="WorldGenerator" type="Node" parent="Builder" unique_id=219565920 node_paths=PackedStringArray("object_placer", "tile_parent", "pfinder", "camera_rig")]
+script = ExtResource("7_4oa73")
+settings = ExtResource("8_o6kto")
+object_placer = NodePath("../ObjectPlacer")
+tile_parent = NodePath("../../Scene/TileParent")
+pfinder = NodePath("../Pathfinder")
+proto_unit = ExtResource("9_1nfnu")
+spawn_close_for_testing = true
+test_spawn_gap = 8
+camera_rig = NodePath("../../CameraParent")
+beach = ExtResource("10_drkyk")
+island = ExtResource("11_ll4xx")
+big_rock = ExtResource("12_p8bla")
+rock = ExtResource("13_7w6na")
+isLoaded = true
+
+[node name="ObjectPlacer" type="Node" parent="Builder" unique_id=187523474]
+script = ExtResource("14_36s4k")
+
+[node name="Pathfinder" type="Node" parent="Builder" unique_id=1293894748]
+script = ExtResource("15_1to5n")
+highlight_marker = ExtResource("16_8qkid")
+
+[node name="Interaction_tracker" type="Node3D" parent="Builder" unique_id=1231469760 node_paths=PackedStringArray("main_camera", "p_finder")]
+script = ExtResource("17_e7rqj")
+tile_cursor_scene = ExtResource("18_5jyhi")
+unit_cursor_scene = ExtResource("19_0d8xs")
+main_camera = NodePath("../../CameraParent/Camera3D")
+p_finder = NodePath("../Pathfinder")
+
+[node name="Saver" type="Node" parent="." unique_id=1868649919]
+script = ExtResource("20_slxu8")

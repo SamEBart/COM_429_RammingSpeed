@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://cqxjxq25t6wuy" path="res://scenes/Cursors/unit_cursor.tscn" id="13_ydfkh"]
 [ext_resource type="PackedScene" uid="uid://drnml1p5mkewc" path="res://scenes/ui/phase_hud.tscn" id="14_phasehud"]
 [ext_resource type="PackedScene" uid="uid://bobxyec6w7tm7" path="res://scenes/ui/ship_card.tscn" id="15_shipstats"]
+[ext_resource type="Script" uid="uid://b31bn3xfkdfs8" path="res://scripts/Save.gd" id="18_icif4"]
 
 [sub_resource type="Environment" id="Environment_f2ci6"]
 background_mode = 3
@@ -115,3 +116,6 @@ tile_cursor_scene = ExtResource("11_rshvd")
 unit_cursor_scene = ExtResource("13_ydfkh")
 main_camera = NodePath("../../CameraParent/Camera3D")
 p_finder = NodePath("../Pathfinder")
+
+[node name="Saver" type="Node" parent="." unique_id=1868649919]
+script = ExtResource("18_icif4")
