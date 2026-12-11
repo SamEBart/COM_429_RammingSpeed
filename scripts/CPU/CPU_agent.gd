@@ -20,11 +20,11 @@ func _ready() -> void:
 	get_values(player._profile)
 
 func choose_action(phase, action_step):
-	
 	# On command phase
 	if phase == 1:
 		for ship in owned_ships:
 			get_target(ship)
+			target_ship_ram(ship)
 			
 	if action_step == 2:
 		for ship in owned_ships:
@@ -43,6 +43,7 @@ func target_ship_LRF(owned_ship):
 		var target = targetable_ships.pick_random()
 		owned_ship.set_enemy_target(target.occupier[0])
 		
+		
 func get_target(owned_ship):
 	var targetable_ships = []
 	targetable_ships = p_finder.find_targetable_units(
@@ -55,6 +56,7 @@ func get_target(owned_ship):
 		owned_ship.aiTarget = target.occupier[0]
 
 func target_ship_ram(owned_ship):
+	print("target")
 	if owned_ship.aiTarget == null:
 		get_target(owned_ship)
 	
