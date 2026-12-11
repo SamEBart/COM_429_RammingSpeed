@@ -53,7 +53,7 @@ func _ready() -> void:
 		var info: Dictionary = SPAWN_PLAYERS[i]
 		
 		var isCPU = false
-		if info["player_type"] == "CPU":
+		if i + 1 > Global.humanPlayers:
 			isCPU = true
 			
 		var player = _inst_player(info["name"], i + 1, isCPU)
